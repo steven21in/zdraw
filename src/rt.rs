@@ -27,7 +27,7 @@ never! {
     __imp_RtlLookupFunctionEntry __imp_RtlNtStatusToDosError __imp_RtlVirtualUnwind __imp_SetLastError
     __imp_WaitForSingleObject __imp_WaitForSingleObjectEx __imp_WideCharToMultiByte __imp_WriteConsoleW __imp_lstrlenW
     __imp_WakeByAddressAll __imp_WakeByAddressSingle __imp_NtQueryVolumeInformationFile __imp_SystemFunction036
-    __imp_SwitchToThread __imp_FlsAlloc __imp_FlsFree __imp_FlsSetValue __imp_GetModuleHandleExW __imp_IsThreadAFiber
+    __imp_SwitchToThread __imp_FlsFree __imp_GetModuleHandleExW __imp_IsThreadAFiber
 }
 
 // The library keeps a few lists of its own on Windows' heap: ours, with each block's size
@@ -80,6 +80,20 @@ pub static __imp_HeapAlloc: extern "system" fn(usize, u32, usize) -> *mut u8 = h
 pub static __imp_HeapReAlloc: extern "system" fn(usize, u32, *mut u8, usize) -> *mut u8 = heap_more;
 #[unsafe(no_mangle)]
 pub static __imp_HeapFree: extern "system" fn(usize, u32, *mut u8) -> i32 = heap_free;
+
+// A list that a thread keeps for itself asks to be told when the thread ends (hayro has some,
+// for photos in a PDF). This thread ends with the program, so nobody is ever told; but a "no"
+// here stops the program.
+extern "system" fn fls_alloc(_told: usize) -> u32 {
+    0
+}
+extern "system" fn fls_set(_key: u32, _value: usize) -> i32 {
+    1
+}
+#[unsafe(no_mangle)]
+pub static __imp_FlsAlloc: extern "system" fn(usize) -> u32 = fls_alloc;
+#[unsafe(no_mangle)]
+pub static __imp_FlsSetValue: extern "system" fn(u32, usize) -> i32 = fls_set;
 
 /// The time: a colour profile written anew would carry it. Always the same.
 extern "system" fn time(to: *mut u64) {

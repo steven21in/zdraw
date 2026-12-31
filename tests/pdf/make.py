@@ -1,5 +1,9 @@
-"""Makes three.pdf and locked.pdf (password "secret"), which the PDF tests read.
-Needs reportlab: pip install reportlab; python make.py"""
+"""Makes three.pdf, locked.pdf (password "secret") and photo.pdf, which the PDF tests read.
+Needs reportlab and pillow: pip install reportlab pillow; python make.py"""
+import os
+import tempfile
+
+from PIL import Image
 from reportlab.lib.colors import black, blue, green, red
 from reportlab.lib.pdfencrypt import StandardEncryption
 from reportlab.pdfgen import canvas
@@ -36,3 +40,15 @@ def make(path, lock=None):
 
 make("three.pdf")
 make("locked.pdf", StandardEncryption("secret", strength=128))
+
+# One page with a photo as a JPEG: a slope from blue to orange.
+with tempfile.TemporaryDirectory() as d:
+    jpg = os.path.join(d, "p.jpg")
+    im = Image.new("RGB", (240, 160))
+    im.putdata([(40 + y + x // 8, 70 + y // 2, 200 - y) for y in range(160) for x in range(240)])
+    im.save(jpg, quality=80)
+    c = canvas.Canvas("photo.pdf", pagesize=(300, 240), invariant=1)
+    c.setFont("Helvetica", 16)
+    c.drawString(20, 212, "A photo")
+    c.drawImage(jpg, 20, 20, 260, 173)
+    c.save()
