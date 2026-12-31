@@ -22,7 +22,9 @@ use alloc::vec::Vec;
 
 /// Our own resource (4000 to 4999 are for plug-ins), and how it starts.
 const OURS: u16 = 4777;
-const OURS_HEAD: &str = "LazarusGo Draw 1";
+const OURS_HEAD: &str = "Zarus Draw 1";
+/// How it ends, whatever the system was called when the file was saved.
+const OURS_KIND: &str = " Draw 1";
 const PROFILE: u16 = 1039;
 const THUMB: u16 = 1036;
 const ACTIVE: u16 = 1024;
@@ -693,8 +695,9 @@ fn layered(f: &File, recs: &[Record], space: Option<&Space>, ours: Option<&[u8]>
     let damaged = || String::from("Its layers can't be read: opened as one picture.");
     // What Draw kept beside the layers: the layer's place, its checksum, a kind and text.
     let notes: Vec<(usize, u32, &str, &str)> = ours
-        .and_then(|b| core::str::from_utf8(b).ok()?.strip_prefix(OURS_HEAD))
-        .map(|t| {
+        .and_then(|b| core::str::from_utf8(b).ok()?.split_once('\n'))
+        .filter(|t| t.0.ends_with(OURS_KIND))
+        .map(|(_, t)| {
             t.lines()
                 .filter_map(|l| {
                     let mut p = l.splitn(4, ' ');
@@ -1307,7 +1310,7 @@ mod tests {
         assert_eq!(e.layers[2].look.text.as_deref(), Some(&t));
         assert!(e.flat[0].2 == d.flat[0].2);
         // The layer was changed elsewhere, so its checksum is another: now its pixels count.
-        let at = f.windows(18).position(|w| w == b"LazarusGo Draw 1\n2").unwrap() + 19;
+        let at = f.windows(14).position(|w| w == b"Zarus Draw 1\n2").unwrap() + 15;
         f[at] = if f[at] == b'1' { b'2' } else { b'1' };
         let e = read(&f).unwrap().doc;
         assert!(e.layers[2].look.text.is_none() && e.flat[0].2 == d.flat[0].2);

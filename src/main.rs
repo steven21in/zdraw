@@ -34,7 +34,7 @@ unsafe extern "system" {
     fn ExitProcess(code: u32) -> !;
 }
 
-struct Lazarus {
+struct Zarus {
     surface: u64,
     /// When the event being handled happened (0: none).
     t: u64,
@@ -65,7 +65,7 @@ fn text(op: u32, room: usize) -> String {
     String::from_utf8_lossy(&v).into_owned()
 }
 
-impl Lazarus {
+impl Zarus {
     fn open(&mut self, k: u64) -> Result<Vec<u8>, String> {
         match host(op::OPEN, k, 0, 0) {
             0 => Err(text(op::ERROR, 512)),
@@ -74,7 +74,7 @@ impl Lazarus {
     }
 }
 
-impl Host for Lazarus {
+impl Host for Zarus {
     fn list(&mut self, to: &str) -> Result<Vec<Entry>, String> {
         if host(op::FOLDER, to.as_ptr() as u64, to.len() as u64, 0) == 0 {
             return Err(text(op::ERROR, 512));
@@ -187,7 +187,7 @@ pub extern "C" fn start() -> ! {
 }
 
 fn run(id: u64) -> ! {
-    let mut host_ = Lazarus { surface: id, t: 0 };
+    let mut host_ = Zarus { surface: id, t: 0 };
     let mut app: Option<App> = None;
     let mut told = String::new();
     let mut kept: Option<Event> = None;

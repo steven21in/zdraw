@@ -20,8 +20,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 const KIND: &[u8] = b"image/openraster";
-/// (The system's first name: drawings saved with it must still open.)
-const OURS: &str = "https://github.com/steven21in/LazarusGo/ns/draw";
+const OURS: &str = "https://github.com/steven21in/ZarusOS/ns/draw";
 /// Most a packed file inside may unpack to (ours are never packed twice).
 const UNPACK_MAX: usize = 300 << 20;
 
