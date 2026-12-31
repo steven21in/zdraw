@@ -49,10 +49,11 @@ pub mod files;
 pub mod gallery;
 pub mod gui;
 pub mod play;
+pub mod settings;
 pub mod store;
 
 /// The version of the calls, events and numbers in this crate.
-pub const INTERFACE: u32 = 2;
+pub const INTERFACE: u32 = 3;
 /// The oldest version an app may be built with and still run on this system.
 pub const OLDEST: u32 = 1;
 

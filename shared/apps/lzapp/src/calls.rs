@@ -66,4 +66,8 @@ unsafe extern "system" {
     pub fn LzFilesPresent(id: u64, at: u64, size: u64) -> u64;
     /// `op`: a `files::Op`; the rest as for `LzGalHost`.
     pub fn LzFilesHost(op: u32, text: *const u8, len: u64, data: *mut u8, room: u64) -> u64;
+    pub fn LzSettingsEvent(event: *mut event::Event, ms: u32) -> u64;
+    pub fn LzSettingsPresent(id: u64, at: u64, size: u64) -> u64;
+    /// `op`: a `settings::Op`; the rest as for `LzGalHost`.
+    pub fn LzSettingsHost(op: u32, text: *const u8, len: u64, data: *mut u8, room: u64) -> u64;
 }
