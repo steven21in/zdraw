@@ -1,0 +1,36 @@
+[package]
+name = "draw"
+version = "0.1.0"
+edition = "2024"
+description = "Draw: Zarus OS's paint and photo editor, a program of its own (canvas engine and window contents)"
+
+[lib]
+name = "drawcore"
+path = "src/lib.rs"
+
+[[bin]]
+name = "draw"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+# Reads and draws PDF files (Apache-2.0 or MIT, with fonts and tables for files that bring none).
+hayro = "0.10"
+lzapp = { path = "shared/apps/lzapp" }
+jpeg-encoder = { version = "0.6", default-features = false }
+libm = "0.2"
+miniz_oxide = { version = "0.8", default-features = false, features = ["with-alloc"] }
+zune-jpeg = { version = "0.4", default-features = false, features = ["x86"] }
+zune-png = { version = "0.4", default-features = false, features = ["sse"] }
+
+[workspace]
+
+[profile.release]
+panic = "abort"
+opt-level = 3
+lto = true
+codegen-units = 1
+
+[profile.dev]
+panic = "abort"
